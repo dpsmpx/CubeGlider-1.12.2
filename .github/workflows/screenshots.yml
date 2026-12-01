@@ -27,6 +27,8 @@ jobs:
           distribution: temurin
           java-version: '8'
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
       - name: Install virtual display and software OpenGL
         run: |
           sudo apt-get update -qq
@@ -40,7 +42,9 @@ jobs:
           mkdir -p src/main/java/com/cubeglider/tools run
           cp tools/screenshots/ScreenshotCapture.java src/main/java/com/cubeglider/tools/
           printf 'overrideWidth:1280\noverrideHeight:720\nfullscreen:false\npauseOnLostFocus:false\n' > run/options.txt
-          timeout 20m xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX +extension RANDR' bash -ec 'export LC_ALL=C; command -v xrandr; xrandr -q; glxinfo -B; exec ./gradlew --no-daemon runClient --stacktrace'
+          ./gradlew --no-daemon classes
+          python3 tools/screenshots/fix_legacy_side.py
+          timeout 20m xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX +extension RANDR' bash -ec 'export LC_ALL=C; command -v xrandr; xrandr -q; glxinfo -B; exec ./gradlew --no-daemon -I tools/screenshots/legacy-runtime.gradle runClient --stacktrace'
           rm src/main/java/com/cubeglider/tools/ScreenshotCapture.java
       - name: Validate both real screenshots
         run: |

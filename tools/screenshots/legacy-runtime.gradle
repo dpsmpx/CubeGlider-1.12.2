@@ -1,0 +1,15 @@
+// Applies only to the screenshot CI invocation, not the normal build.
+allprojects {
+    plugins.withId('java') {
+        configurations.configureEach {
+            exclude group: 'net.minecraftforge', module: 'mergetool'
+        }
+        // Forge bundles ASM 5.2; separate ASM 6.2 JPMS jars cannot be scanned by it.
+        configurations.matching { it.name == 'runtimeClasspath' }.configureEach {
+            exclude group: 'org.ow2.asm', module: 'asm'
+            exclude group: 'org.ow2.asm', module: 'asm-tree'
+            exclude group: 'org.ow2.asm', module: 'asm-analysis'
+            exclude group: 'org.ow2.asm', module: 'asm-util'
+        }
+    }
+}
