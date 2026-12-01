@@ -45,10 +45,11 @@ public final class GliderRules {
     }
 
     public static float nextStamina(float stamina, boolean gliding, boolean onGround, boolean infinite) {
+        if (infinite) {
+            return GliderConfig.maxStamina;
+        }
         if (gliding) {
-            if (!infinite) {
-                stamina -= GliderConfig.staminaDrain;
-            }
+            stamina -= GliderConfig.staminaDrain;
         } else {
             stamina += onGround ? GliderConfig.staminaRegenGround : GliderConfig.staminaRegenAir;
         }

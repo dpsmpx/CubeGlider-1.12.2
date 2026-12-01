@@ -15,7 +15,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class ItemGlider extends Item {
     public ItemGlider() {
         setRegistryName(CubeGlider.MODID, "glider");
-        setUnlocalizedName(CubeGlider.MODID + ".glider");
+        setTranslationKey(CubeGlider.MODID + ".glider");
         setCreativeTab(CreativeTabs.TRANSPORTATION);
         setMaxStackSize(1);
     }
