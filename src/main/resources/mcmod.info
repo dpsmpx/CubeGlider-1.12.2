@@ -1,0 +1,13 @@
+[
+{
+  "modid": "cubeglider",
+  "name": "Cube Glider",
+  "description": "A Cube World-style glider: jump, release, press jump again in the air and hold it to glide. Limited by stamina.",
+  "version": "${version}",
+  "mcversion": "${mcversion}",
+  "authorList": [],
+  "credits": "Inspired by Cube World",
+  "screenshots": [],
+  "dependencies": []
+}
+]

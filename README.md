@@ -1,3 +1,30 @@
-# CubeGlider — Minecraft 1.12.2
+# Cube Glider — планер как в Cube World (Minecraft 1.12.2, Forge 14.23.5.2860)
 
-Reconstruction from the original feature specification; original ZIP was unavailable. Initial development is in progress.
+## Как играть
+1. Скрафтите **Планер** (верстак): `LLL / STS / _S_` — L = кожа, S = палка, T = нить.
+   Планер должен лежать в **хотбаре** или во второй руке.
+2. Прыгните (или сойдите с уступа), **отпустите** пробел, затем **нажмите и держите** пробел в воздухе — планер раскроется.
+3. Отпустите пробел или присядьте (Shift) — планер сложится.
+4. Взгляд вверх — медленнее и пологий спуск, взгляд вниз — пикирование (быстрее и круче).
+5. Планирование тратит **выносливость** (полоска под прицелом). Она восстанавливается на земле (в воздухе — медленно).
+   В творческом режиме выносливость бесконечна. Урона от падения при планировании нет.
+Если носите элитры, они имеют приоритет (тот же жест).
+
+## Сборка (нужна JDK 8)
+```
+gradlew setupDecompWorkspace
+gradlew build
+```
+Готовый мод: `build/libs/CubeGlider-1.12.2-1.0.0.jar` → в папку `mods`.
+Для IntelliJ IDEA: `gradlew genIntellijRuns`, затем импортировать как Gradle-проект.
+
+## Настройки — `config/cubeglider.cfg`
+`requireGliderItem`, `glideSpeed`, `sinkSpeed`, `maxStamina`, `staminaDrain`, `staminaRegenGround`,
+`staminaRegenAir`, `minStaminaToStart`, `showStaminaBar`.
+Скорость и снижение берутся из конфига клиента, выносливость — из конфига сервера.
+
+## Структура
+- `GliderServer` — серверная логика (выносливость, проверка, отмена урона от падения, синхронизация).
+- `client/ClientEvents` — управление и физика планирования, полоска выносливости.
+- `client/ModelGlider`, `LayerGlider` — модель планера на игроке.
+- `network/*` — три пакета (запрос клиента, состояние планера, выносливость).
