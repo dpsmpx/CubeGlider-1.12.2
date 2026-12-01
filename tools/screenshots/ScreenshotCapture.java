@@ -24,6 +24,9 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 
 import java.util.UUID;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 
 /** CI-only screenshot fixture, never included in the distributable mod. */
 @Mod.EventBusSubscriber(modid = CubeGlider.MODID, value = Side.CLIENT)
@@ -121,6 +124,17 @@ public final class ScreenshotCapture {
             stage = 3;
         } else if (stage == 5 && ready >= 5 && ClientGliderState.localGliding) {
             save(mc, "glider.png");
+            File dir = new File(mc.gameDir, "screenshots");
+            if (new File(dir, "crafting.png").length() <= 10000 ||
+                    new File(dir, "glider.png").length() <= 10000) {
+                throw new IllegalStateException("Screenshot capture missing or incomplete");
+            }
+            try {
+                Files.write(new File(mc.gameDir, "capture-complete").toPath(),
+                        new byte[] {1});
+            } catch (IOException e) {
+                throw new IllegalStateException("Cannot record screenshot completion", e);
+            }
             stage = 6;
         }
     }

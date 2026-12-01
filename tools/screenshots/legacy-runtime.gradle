@@ -13,3 +13,10 @@ allprojects {
         }
     }
 }
+
+// Bound the game JVM separately from the Gradle daemon on software-rendered CI.
+allprojects {
+    tasks.withType(JavaExec).configureEach {
+        if (name == 'runClient') maxHeapSize = '1536m'
+    }
+}
