@@ -1,0 +1,94 @@
+name: Capture Minecraft screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/screenshots/**'
+      - '.github/workflows/screenshots.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: minecraft-screenshots
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install virtual display and software OpenGL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 libopenal1 libxi6 libxrandr2 libxcursor1 libxtst6
+      - name: Run real Forge client with temporary capture fixture
+        env:
+          CUBEGLIDER_CAPTURE: '1'
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+        run: |
+          mkdir -p src/main/java/com/cubeglider/tools run
+          cp tools/screenshots/ScreenshotCapture.java src/main/java/com/cubeglider/tools/
+          printf 'overrideWidth:1280\noverrideHeight:720\nfullscreen:false\npauseOnLostFocus:false\n' > run/options.txt
+          timeout 20m xvfb-run -a -s '-screen 0 1600x900x24' ./gradlew --no-daemon runClient --stacktrace
+          rm src/main/java/com/cubeglider/tools/ScreenshotCapture.java
+      - name: Validate both real screenshots
+        run: |
+          mkdir -p docs/screenshots
+          python3 - <<'PY'
+          import pathlib, struct, shutil
+          for name in ('crafting.png', 'glider.png'):
+              src = pathlib.Path('run/screenshots') / name
+              b = src.read_bytes()
+              assert b[:8] == b'\x89PNG\r\n\x1a\n'
+              w, h = struct.unpack('>II', b[16:24])
+              assert w >= 640 and h >= 360 and len(b) > 10000, (name, w, h, len(b))
+              shutil.copyfile(src, pathlib.Path('docs/screenshots') / name)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Minecraft-1.12.2-screenshots
+          path: docs/screenshots/*.png
+          if-no-files-found: error
+      - name: Publish screenshots to README
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('README.md')
+          s = p.read_text(encoding='utf-8')
+          start = '<!-- SCREENSHOT_GALLERY_START -->'
+          end = '<!-- SCREENSHOT_GALLERY_END -->'
+          before, sep, rest = s.partition(start)
+          assert sep
+          _, sep, after = rest.partition(end)
+          assert sep
+          gallery = '\n*Кадры из настоящего клиента Minecraft 1.12.2, снятые автоматически в тестовом мире.*\n\n<img src="docs/screenshots/glider.png" alt="Планер в полёте" width="100%">\n\n<img src="docs/screenshots/crafting.png" alt="Рецепт на верстаке" width="100%">\n\n[Схема модели](docs/previews/glider.svg) · [Схема рецепта](docs/previews/crafting.svg)\n'
+          p.write_text(before + start + gallery + end + after, encoding='utf-8')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md docs/screenshots/crafting.png docs/screenshots/glider.png
+          if ! git diff --cached --quiet; then
+            git commit -m 'docs: add real Minecraft screenshots'
+            git push origin HEAD:main
+          fi
+      - name: Upload diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-diagnostics
+          path: |
+            run/logs/
+            run/crash-reports/
+            run/screenshots/
+          if-no-files-found: ignore

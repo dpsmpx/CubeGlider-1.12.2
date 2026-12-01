@@ -1,31 +1,148 @@
-# Cube Glider — планер как в Cube World (Minecraft 1.12.2, Forge 14.23.5.2860)
+<div align="center">
 
-## Как играть
-1. Скрафтите **Планер** (верстак): `LLL / STS / _S_` — L = кожа, S = палка, T = нить.
-   Планер должен лежать в **хотбаре** или во второй руке.
-2. Прыгните (или сойдите с уступа), **отпустите** пробел, затем **нажмите и держите** пробел в воздухе — планер раскроется.
-3. Отпустите пробел или присядьте (Shift) — планер сложится.
-4. Взгляд вверх — медленнее и пологий спуск, взгляд вниз — пикирование (быстрее и круче).
-5. Планирование тратит **выносливость** (полоска под прицелом). Она восстанавливается на земле (в воздухе — медленно).
-   В творческом режиме выносливость бесконечна. Урона от падения при планировании нет.
-Если носите элитры, они имеют приоритет (тот же жест).
+<img src="src/main/resources/assets/cubeglider/textures/items/glider.png" width="72" alt="CubeGlider item icon">
 
-## Сборка (нужна JDK 8)
+# CubeGlider
+
+**Планер в духе Cube World для Minecraft Java Edition 1.12.2**
+
+[![Forge 1.12.2 CI](https://github.com/dpsmpx/CubeGlider-1.12.2/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/dpsmpx/CubeGlider-1.12.2/actions/workflows/build.yml)
+![Minecraft](https://img.shields.io/badge/Minecraft-1.12.2-62A744)
+![Forge](https://img.shields.io/badge/Forge-14.23.5.2860-DF783D)
+![Java](https://img.shields.io/badge/Java-8-5382A1)
+![Version](https://img.shields.io/badge/version-1.0.0-4C8DC7)
+
+[Установка](#установка) · [Управление](#управление) · [Крафт](#крафт) · [Настройки](#настройки) · [Сборка](#сборка) · [English](#english)
+
+</div>
+
+CubeGlider добавляет отдельный предмет-планер для управляемого спуска с высоты. Раскрывайте крыло повторным нажатием прыжка, выбирайте направление взглядом и следите за запасом выносливости. Мод не заменяет ванильные элитры и не требует сторонних модов, кроме Forge.
+
+## Как выглядит мод
+
+<!-- SCREENSHOT_GALLERY_START -->
+*Пока доступны иллюстрации по исходной модели и рецепту. Они не являются скриншотами Minecraft.*
+
+<img src="docs/previews/glider.svg" alt="Схема раскрытого планера и лямок" width="100%">
+
+<img src="docs/previews/crafting.svg" alt="Схема рецепта планера" width="100%">
+<!-- SCREENSHOT_GALLERY_END -->
+
+## Возможности
+
+- Раскрытие и складывание планера одной клавишей — обычный прыжок.
+- Плавное управление направлением и скоростью снижения взглядом.
+- Выносливость с цветной полоской под прицелом; восстановление на земле и медленнее в воздухе.
+- В творческом режиме выносливость бесконечна.
+- Защита от урона при падении во время планирования и непосредственно после него.
+- Анимированное раскрытие крыла над персонажем, две лямки и синхронизация состояния для других игроков.
+- Приоритет ванильных элитр, настройки предмета, физики и выносливости.
+
+## Установка
+
+| Компонент | Версия |
+| --- | --- |
+| Minecraft Java Edition | 1.12.2 |
+| Minecraft Forge | 14.23.5.2860 |
+| Java | 8 |
+| CubeGlider | 1.0.0 |
+
+1. Установите [Forge для Minecraft 1.12.2](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.12.2.html).
+2. Откройте [успешную сборку GitHub Actions](https://github.com/dpsmpx/CubeGlider-1.12.2/actions/runs/46741744105) и скачайте артефакт **CubeGlider-1.12.2**. Для скачивания может понадобиться вход в GitHub.
+3. Распакуйте ZIP и перенесите `CubeGlider-1.12.2-1.0.0.jar` в папку `mods` выбранного профиля Minecraft.
+4. Запустите профиль Forge. Для мультиплеера установите мод также на сервере.
+
+Последние сборки: [Actions](https://github.com/dpsmpx/CubeGlider-1.12.2/actions/workflows/build.yml). На момент оформления документации компиляция и тесты прошли; полная игровая и мультиплеерная проверка ещё не завершена.
+
+## Управление
+
+| Действие | Результат |
+| --- | --- |
+| Прыгнуть или сойти с уступа | Начать падение |
+| Отпустить пробел, затем нажать и удерживать его при падении | Раскрыть планер |
+| Смотреть вверх | Более медленный и пологий спуск |
+| Смотреть вниз | Ускоренное пикирование |
+| Отпустить пробел или присесть | Сложить планер |
+
+Предмет должен находиться в хотбаре или во второй руке. При надетых элитрах используется ванильная механика.
+
+## Крафт
+
+На верстаке: **3 кожи + 3 палки + 1 нить → 1 планер**.
+
+| | | |
+| :---: | :---: | :---: |
+| Кожа | Кожа | Кожа |
+| Палка | Нить | Палка |
+| — | Палка | — |
+
+ID предмета: `cubeglider:glider`.
+
+## Настройки
+
+После первого запуска откройте `config/cubeglider.cfg`.
+
+| Параметр | По умолчанию | Назначение |
+| --- | ---: | --- |
+| `requireGliderItem` | `true` | Требовать предмет в хотбаре или второй руке |
+| `showStaminaBar` | `true` | Показывать индикатор выносливости |
+| `glideSpeed` | `0.5` | Базовая скорость в блоках за тик |
+| `sinkSpeed` | `0.08` | Базовое снижение в блоках за тик |
+| `maxStamina` | `100` | Максимум выносливости |
+| `staminaDrain` | `0.4` | Расход за тик полёта |
+| `staminaRegenGround` | `1.5` | Восстановление на земле за тик |
+| `staminaRegenAir` | `0.2` | Восстановление в воздухе со сложенным планером |
+| `minStaminaToStart` | `15` | Минимум для раскрытия |
+
+Скорость и снижение берутся из клиентского конфига; выносливость проверяется сервером. Для одинакового поведения рекомендуется согласовать настройки клиента и сервера. При стандартных настройках полного запаса хватает примерно на 12,5 секунды непрерывного планирования.
+
+## Сборка
+
+Необходима JDK 8. Gradle Wrapper входит в репозиторий; отдельная установка Gradle не нужна.
+
+```bash
+git clone https://github.com/dpsmpx/CubeGlider-1.12.2.git
+cd CubeGlider-1.12.2
+./gradlew clean build reobfJar
 ```
-./gradlew build
+
+Windows: `gradlew.bat clean build reobfJar`.
+
+Результат: `build/libs/CubeGlider-1.12.2-1.0.0.jar`.
+
+- `./gradlew runClient` — тестовый клиент.
+- `./gradlew runServer` — тестовый сервер (EULA нужно принять самостоятельно).
+- `./gradlew test` — модульные тесты.
+
+ForgeGradle 5.1.77 · Gradle 7.6.4 · MCP stable_39.
+
+## Структура проекта
+
+```text
+src/main/java/com/cubeglider/
+  client/       Управление, HUD, модель и анимация
+  server/       Проверка полёта и синхронизация
+  network/      Сетевые сообщения
+  item/         Предмет-планер
+  proxy/        Клиентская и общая инициализация
+src/main/resources/
+  assets/       Текстуры, рецепт и локализация
+src/test/       Модульные тесты
+docs/           Иллюстрации и скриншоты
+tools/          Вспомогательные инструменты проверки
+.github/        CI
 ```
-Готовый мод: `build/libs/CubeGlider-1.12.2-1.0.0.jar` → в папку `mods`.
-На Windows: `gradlew.bat build`. Для IntelliJ IDEA: `gradlew genIntellijRuns`, затем импортировать как Gradle-проект.
 
-Сборка использует ForgeGradle 5.1.77 и Gradle 7.6.4. Для проверки в игре: `./gradlew runClient` или `./gradlew runServer` (для сервера необходимо принять EULA самостоятельно). GitHub Actions собирает JAR и сохраняет его как артефакт.
+Об ошибках сообщайте через [Issues](https://github.com/dpsmpx/CubeGlider-1.12.2/issues/new), указывая версии Minecraft/Forge, шаги воспроизведения и лог `logs/latest.log`.
 
-## Настройки — `config/cubeglider.cfg`
-`requireGliderItem`, `glideSpeed`, `sinkSpeed`, `maxStamina`, `staminaDrain`, `staminaRegenGround`,
-`staminaRegenAir`, `minStaminaToStart`, `showStaminaBar`.
-Скорость и снижение берутся из конфига клиента, выносливость — из конфига сервера.
+---
 
-## Структура
-- `GliderServer` — серверная логика (выносливость, проверка, отмена урона от падения, синхронизация).
-- `client/ClientEvents` — управление и физика планирования, полоска выносливости.
-- `client/ModelGlider`, `LayerGlider` — модель планера на игроке.
-- `network/*` — три пакета (запрос клиента, состояние планера, выносливость).
+## English
+
+**CubeGlider** is a Cube World-inspired hang glider mod for Minecraft Java 1.12.2 (Forge 14.23.5.2860).
+
+Craft a glider using three leather, three sticks and one string. Keep it in your hotbar or off hand. Jump or step off a ledge, release jump, then press and hold jump while falling. Look up for a slower descent or down to dive. Release jump or sneak to fold the glider. Stamina regenerates on the ground and more slowly in the air; creative players have unlimited stamina. Elytra takes priority.
+
+[Download the build artifact](https://github.com/dpsmpx/CubeGlider-1.12.2/actions/runs/46741744105). Extract the JAR into your Forge profile's `mods` folder. For multiplayer, install the mod on both client and server. Build from source using JDK 8 and `./gradlew build`.
+
+Inspired by Cube World. This is an independent fan project.
