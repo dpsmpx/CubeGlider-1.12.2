@@ -1,6 +1,6 @@
 # Screenshot capture
 
-The two SVGs in `docs/previews` are explicitly labeled illustrations, based on the original model and recipe. They are not game screenshots.
+Only real Minecraft framebuffer screenshots are published. No generated illustrations or mock screenshots are used.
 
 The separate `Capture Minecraft screenshots` workflow temporarily copies `ScreenshotCapture.java` into the development source tree, runs the actual Forge client under Xvfb, opens a real crafting table with the glider recipe, then stages a normal descent using the jump-key input and checks that the original glider reports its animation as fully open. It takes two screenshots using Minecraft's framebuffer screenshot API. It publishes only after both PNG files pass validation. The fixture is never compiled into normal CI or the distribution JAR. The temporary world uses a fixed seed.
 

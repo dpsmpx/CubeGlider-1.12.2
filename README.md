@@ -21,11 +21,7 @@ CubeGlider добавляет отдельный предмет-планер д�
 ## Как выглядит мод
 
 <!-- SCREENSHOT_GALLERY_START -->
-*Пока доступны иллюстрации по исходной модели и рецепту. Они не являются скриншотами Minecraft.*
-
-<img src="docs/previews/glider.svg" alt="Схема раскрытого планера и лямок" width="100%">
-
-<img src="docs/previews/crafting.svg" alt="Схема рецепта планера" width="100%">
+*Реальные скриншоты будут добавлены после успешного запуска Minecraft 1.12.2.*
 <!-- SCREENSHOT_GALLERY_END -->
 
 ## Возможности
@@ -128,7 +124,7 @@ src/main/java/com/cubeglider/
 src/main/resources/
   assets/       Текстуры, рецепт и локализация
 src/test/       Модульные тесты
-docs/           Иллюстрации и скриншоты
+docs/           Игровые скриншоты
 tools/          Вспомогательные инструменты проверки
 .github/        CI
 ```

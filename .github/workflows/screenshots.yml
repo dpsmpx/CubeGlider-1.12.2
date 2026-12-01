@@ -30,7 +30,7 @@ jobs:
       - name: Install virtual display and software OpenGL
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 libopenal1 libxi6 libxrandr2 libxcursor1 libxtst6
+          sudo apt-get install -y xvfb xauth x11-xserver-utils mesa-utils libgl1-mesa-dri libglx-mesa0 libopenal1 libxi6 libxrandr2 libxcursor1 libxtst6
       - name: Run real Forge client with temporary capture fixture
         env:
           CUBEGLIDER_CAPTURE: '1'
@@ -40,7 +40,7 @@ jobs:
           mkdir -p src/main/java/com/cubeglider/tools run
           cp tools/screenshots/ScreenshotCapture.java src/main/java/com/cubeglider/tools/
           printf 'overrideWidth:1280\noverrideHeight:720\nfullscreen:false\npauseOnLostFocus:false\n' > run/options.txt
-          timeout 20m xvfb-run -a -s '-screen 0 1600x900x24' ./gradlew --no-daemon runClient --stacktrace
+          timeout 20m xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX +extension RANDR' bash -ec 'export LC_ALL=C; command -v xrandr; xrandr -q; glxinfo -B; exec ./gradlew --no-daemon runClient --stacktrace'
           rm src/main/java/com/cubeglider/tools/ScreenshotCapture.java
       - name: Validate both real screenshots
         run: |
@@ -72,7 +72,7 @@ jobs:
           assert sep
           _, sep, after = rest.partition(end)
           assert sep
-          gallery = '\n*Кадры из настоящего клиента Minecraft 1.12.2, снятые автоматически в тестовом мире.*\n\n<img src="docs/screenshots/glider.png" alt="Планер в полёте" width="100%">\n\n<img src="docs/screenshots/crafting.png" alt="Рецепт на верстаке" width="100%">\n\n[Схема модели](docs/previews/glider.svg) · [Схема рецепта](docs/previews/crafting.svg)\n'
+          gallery = '\n*Кадры из настоящего клиента Minecraft 1.12.2, снятые автоматически в тестовом мире.*\n\n<img src="docs/screenshots/glider.png" alt="Планер в полёте" width="100%">\n\n<img src="docs/screenshots/crafting.png" alt="Рецепт на верстаке" width="100%">\n'
           p.write_text(before + start + gallery + end + after, encoding='utf-8')
           PY
           git config user.name 'github-actions[bot]'
