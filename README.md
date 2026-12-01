@@ -21,7 +21,11 @@ CubeGlider добавляет отдельный предмет-планер д�
 ## Как выглядит мод
 
 <!-- SCREENSHOT_GALLERY_START -->
-*Реальные скриншоты будут добавлены после успешного запуска Minecraft 1.12.2.*
+*Кадры из настоящего клиента Minecraft 1.12.2, снятые автоматически в тестовом мире.*
+
+<img src="docs/screenshots/glider.png" alt="Планер в полёте" width="100%">
+
+<img src="docs/screenshots/crafting.png" alt="Рецепт на верстаке" width="100%">
 <!-- SCREENSHOT_GALLERY_END -->
 
 ## Возможности
