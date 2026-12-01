@@ -26,6 +26,7 @@ public class ClientProxy extends CommonProxy {
     public void handleGlideState(final int entityId, final boolean gliding) {
         Minecraft.getMinecraft().addScheduledTask(() -> {
             Minecraft mc = Minecraft.getMinecraft();
+            ClientGliderState.ensureSession(mc);
             if (mc.world == null || mc.player == null) {
                 return;
             }
@@ -51,7 +52,11 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void handleStamina(final float stamina) {
         Minecraft.getMinecraft().addScheduledTask(() -> {
-            ClientGliderState.stamina = stamina;
+            Minecraft mc = Minecraft.getMinecraft();
+            ClientGliderState.ensureSession(mc);
+            if (mc.player != null && mc.world != null) {
+                ClientGliderState.stamina = stamina;
+            }
         });
     }
 }

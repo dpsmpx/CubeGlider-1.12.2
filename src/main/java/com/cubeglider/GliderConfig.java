@@ -38,6 +38,7 @@ public class GliderConfig {
                     "Stamina regained per tick while in the air with the glider folded.");
             minStaminaToStart = c.getFloat("minStaminaToStart", "stamina", 15F, 0F, 10000F,
                     "Minimum stamina needed to open the glider.");
+            minStaminaToStart = Math.min(minStaminaToStart, maxStamina);
         } finally {
             if (c.hasChanged()) {
                 c.save();

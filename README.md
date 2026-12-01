@@ -12,11 +12,12 @@
 
 ## Сборка (нужна JDK 8)
 ```
-gradlew setupDecompWorkspace
-gradlew build
+./gradlew build
 ```
 Готовый мод: `build/libs/CubeGlider-1.12.2-1.0.0.jar` → в папку `mods`.
-Для IntelliJ IDEA: `gradlew genIntellijRuns`, затем импортировать как Gradle-проект.
+На Windows: `gradlew.bat build`. Для IntelliJ IDEA: `gradlew genIntellijRuns`, затем импортировать как Gradle-проект.
+
+Сборка использует ForgeGradle 5.1.77 и Gradle 7.6.4. Для проверки в игре: `./gradlew runClient` или `./gradlew runServer` (для сервера необходимо принять EULA самостоятельно). GitHub Actions собирает JAR и сохраняет его как артефакт.
 
 ## Настройки — `config/cubeglider.cfg`
 `requireGliderItem`, `glideSpeed`, `sinkSpeed`, `maxStamina`, `staminaDrain`, `staminaRegenGround`,

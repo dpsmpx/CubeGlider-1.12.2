@@ -28,6 +28,9 @@ public final class ClientGliderState {
     public static boolean jumpReleased = false;
     public static float stamina = GliderConfig.maxStamina;
 
+    private static net.minecraft.world.World lastWorld;
+    private static EntityPlayer lastPlayer;
+
     private static final Map<Integer, Anim> ANIMS = new HashMap<Integer, Anim>();
 
     private ClientGliderState() {
@@ -61,6 +64,7 @@ public final class ClientGliderState {
 
     public static void startLocal(EntityPlayer player) {
         localGliding = true;
+        jumpReleased = false;
         setGliding(player.getEntityId(), true);
         NetworkHandler.INSTANCE.sendToServer(new MessageGlideRequest(true));
         playDeploySound(player);
@@ -82,13 +86,20 @@ public final class ClientGliderState {
                 SoundCategory.PLAYERS, 0.6F, 1.3F, false);
     }
 
-    public static void tickAnims(Minecraft mc) {
-        if (mc.world == null) {
+    public static void ensureSession(Minecraft mc) {
+        if (mc.world != lastWorld || mc.player != lastPlayer) {
             ANIMS.clear();
             localGliding = false;
             jumpReleased = false;
-            return;
+            stamina = GliderConfig.maxStamina;
+            lastWorld = mc.world;
+            lastPlayer = mc.player;
         }
+    }
+
+    public static void tickAnims(Minecraft mc) {
+        ensureSession(mc);
+        if (mc.world == null) return;
         Iterator<Map.Entry<Integer, Anim>> it = ANIMS.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<Integer, Anim> entry = it.next();

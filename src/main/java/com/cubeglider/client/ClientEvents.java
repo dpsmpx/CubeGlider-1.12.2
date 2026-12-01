@@ -42,7 +42,8 @@ public class ClientEvents {
     }
 
     private void tickLocal(Minecraft mc, EntityPlayerSP p) {
-        boolean jump = mc.gameSettings.keyBindJump.isKeyDown();
+        ClientGliderState.ensureSession(mc);
+        boolean jump = mc.currentScreen == null && mc.gameSettings.keyBindJump.isKeyDown();
         boolean infinite = GliderRules.isInfinite(p);
         boolean inAir = !p.onGround && GliderRules.canGlide(p);
 

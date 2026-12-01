@@ -52,7 +52,7 @@ public class GliderServer {
             if (d.gliding) {
                 return;
             }
-            boolean ok = GliderRules.canGlide(player)
+            boolean ok = !player.onGround && !player.isSneaking() && GliderRules.canGlide(player)
                     && (GliderRules.isInfinite(player) || d.stamina >= GliderConfig.minStaminaToStart);
             if (ok) {
                 d.gliding = true;
@@ -72,18 +72,9 @@ public class GliderServer {
 
     private static void sendState(EntityPlayerMP player, boolean gliding, boolean includeSelf) {
         MessageGlideState msg = new MessageGlideState(player.getEntityId(), gliding);
-        for (EntityPlayer other : player.world.playerEntities) {
-            if (!(other instanceof EntityPlayerMP)) {
-                continue;
-            }
-            if (other == player) {
-                if (!includeSelf) {
-                    continue;
-                }
-            } else if (other.getDistanceSq(player) > 128.0D * 128.0D) {
-                continue;
-            }
-            NetworkHandler.INSTANCE.sendTo(msg, (EntityPlayerMP) other);
+        NetworkHandler.INSTANCE.sendToAllTracking(msg, player);
+        if (includeSelf) {
+            NetworkHandler.INSTANCE.sendTo(msg, player);
         }
     }
 
@@ -101,7 +92,7 @@ public class GliderServer {
 
         if (d.gliding) {
             d.groundTicks = player.onGround ? d.groundTicks + 1 : 0;
-            boolean valid = d.groundTicks < 3 && GliderRules.canGlide(player);
+            boolean valid = d.groundTicks < 3 && !player.isSneaking() && GliderRules.canGlide(player);
             if (!valid || (!infinite && d.stamina <= 0F)) {
                 d.gliding = false;
                 sendState(player, false, true);
@@ -134,7 +125,8 @@ public class GliderServer {
             return;
         }
         long now = player.world.getTotalWorldTime();
-        if (d.gliding || now - d.lastGlideTime <= 10L) {
+        long sinceGlide = now - d.lastGlideTime;
+        if (d.gliding || (sinceGlide >= 0L && sinceGlide <= 10L)) {
             event.setDistance(0F);
         }
     }
@@ -144,15 +136,35 @@ public class GliderServer {
         DATA.remove(event.player.getUniqueID());
     }
 
+    @SubscribeEvent
+    public void onDimensionChange(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerChangedDimensionEvent event) {
+        resetFlight(event.player, false);
+    }
+
+    @SubscribeEvent
+    public void onRespawn(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerRespawnEvent event) {
+        resetFlight(event.player, true);
+    }
+
+    private static void resetFlight(EntityPlayer player, boolean resetStamina) {
+        if (!(player instanceof EntityPlayerMP)) return;
+        Data d = data(player);
+        d.gliding = false;
+        d.groundTicks = 0;
+        d.lastGlideTime = -1000L;
+        d.lastSent = -1000F;
+        d.syncCooldown = 0;
+        if (resetStamina) d.stamina = GliderConfig.maxStamina;
+        sendState((EntityPlayerMP) player, false, true);
+    }
+
     /** A player came into view of another one: tell them if the first one is gliding. */
     @SubscribeEvent
     public void onStartTracking(net.minecraftforge.event.entity.player.PlayerEvent.StartTracking event) {
         if (event.getTarget() instanceof EntityPlayerMP && event.getEntityPlayer() instanceof EntityPlayerMP) {
             Data d = DATA.get(event.getTarget().getUniqueID());
-            if (d != null && d.gliding) {
-                NetworkHandler.INSTANCE.sendTo(new MessageGlideState(event.getTarget().getEntityId(), true),
-                        (EntityPlayerMP) event.getEntityPlayer());
-            }
+            NetworkHandler.INSTANCE.sendTo(new MessageGlideState(event.getTarget().getEntityId(), d != null && d.gliding),
+                    (EntityPlayerMP) event.getEntityPlayer());
         }
     }
 }
