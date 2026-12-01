@@ -48,11 +48,13 @@ CubeGlider добавляет отдельный предмет-планер д�
 | CubeGlider | 1.0.0 |
 
 1. Установите [Forge для Minecraft 1.12.2](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.12.2.html).
-2. Откройте [успешную сборку GitHub Actions](https://github.com/dpsmpx/CubeGlider-1.12.2/actions/runs/46741744105) и скачайте артефакт **CubeGlider-1.12.2**. Для скачивания может понадобиться вход в GitHub.
-3. Распакуйте ZIP и перенесите `CubeGlider-1.12.2-1.0.0.jar` в папку `mods` выбранного профиля Minecraft.
-4. Запустите профиль Forge. Для мультиплеера установите мод также на сервере.
+2. Скачайте универсальный JAR из [Releases](https://github.com/dpsmpx/CubeGlider-1.12.2/releases): `CubeGlider-1.12.2-1.0.0.jar`.
+3. **Клиент:** положите JAR в папку `mods` профиля Minecraft и запустите Forge.
+4. **Выделенный сервер:** установите тот же JAR в папку `mods` сервера Forge 1.12.2. Перезапустите сервер. Все подключающиеся игроки должны иметь ту же версию мода.
 
-Последние сборки: [Actions](https://github.com/dpsmpx/CubeGlider-1.12.2/actions/workflows/build.yml). На момент оформления документации компиляция и тесты прошли; полная игровая и мультиплеерная проверка ещё не завершена.
+Для одиночной игры достаточно установки на клиент. Отдельная серверная сборка не нужна.
+
+Последние сборки: [Actions](https://github.com/dpsmpx/CubeGlider-1.12.2/actions/workflows/build.yml). Компиляция, модульные тесты, запуск клиента с интегрированным сервером, крафт и раскрытие планера проверены. Отдельный выделенный сервер и полноценный мультиплеер пока не испытаны.
 
 ## Управление
 
@@ -143,6 +145,6 @@ tools/          Вспомогательные инструменты прове
 
 Craft a glider using three leather, three sticks and one string. Keep it in your hotbar or off hand. Jump or step off a ledge, release jump, then press and hold jump while falling. Look up for a slower descent or down to dive. Release jump or sneak to fold the glider. Stamina regenerates on the ground and more slowly in the air; creative players have unlimited stamina. Elytra takes priority.
 
-[Download the build artifact](https://github.com/dpsmpx/CubeGlider-1.12.2/actions/runs/46741744105). Extract the JAR into your Forge profile's `mods` folder. For multiplayer, install the mod on both client and server. Build from source using JDK 8 and `./gradlew build`.
+[Download the universal JAR from Releases](https://github.com/dpsmpx/CubeGlider-1.12.2/releases). Place it in your Forge profile's `mods` folder. For multiplayer, use the same JAR on the dedicated server and all clients. Build from source using JDK 8 and `./gradlew build`.
 
 Inspired by Cube World. This is an independent fan project.
