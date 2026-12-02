@@ -9,7 +9,11 @@
 ## Игровые скриншоты
 
 <!-- SCREENSHOT_GALLERY_START -->
-*Скриншоты появятся после успешного запуска настоящего Minecraft 1.12.2 в CI. Иллюстрации не используются.*
+*Настоящие кадры из Minecraft 1.12.2 в тестовом мире.*
+
+<img src="docs/screenshots/roll.png" alt="CubeMove: roll" width="100%">
+
+<img src="docs/screenshots/step.png" alt="CubeMove: step" width="100%">
 <!-- SCREENSHOT_GALLERY_END -->
 
 ## Возможности
