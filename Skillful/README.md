@@ -9,7 +9,11 @@
 ## Игровые скриншоты
 
 <!-- SCREENSHOT_GALLERY_START -->
-*Скриншоты появятся после успешного запуска настоящего Minecraft 1.12.2 в CI. Иллюстрации не используются.*
+*Настоящие кадры из Minecraft 1.12.2 в тестовом мире.*
+
+<img src="docs/screenshots/hud.png" alt="Skillful: hud" width="100%">
+
+<img src="docs/screenshots/skills.png" alt="Skillful: skills" width="100%">
 <!-- SCREENSHOT_GALLERY_END -->
 
 ## Как это работает
