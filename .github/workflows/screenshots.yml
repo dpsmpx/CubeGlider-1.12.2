@@ -1,19 +1,14 @@
-name: Capture Minecraft screenshots
+name: CubeGlider — Capture Minecraft screenshots
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'tools/screenshots/**'
-      - '.github/workflows/screenshots.yml'
 
 permissions:
   contents: write
   actions: read
 
 concurrency:
-  group: minecraft-screenshots
+  group: cubeglider-screenshots
   cancel-in-progress: false
 
 jobs:
@@ -21,40 +16,23 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: CubeGlider
     steps:
       - uses: actions/checkout@v4
-      # Recover the two verified real PNGs from the earlier successful game session.
-      # This bootstrap is only used on a push while no screenshots are published.
-      - name: Recover original Minecraft framebuffer captures
-        id: recovery
-        if: github.event_name == 'push' && hashFiles('docs/screenshots/*.png') == ''
-        uses: actions/download-artifact@v4
-        with:
-          name: screenshot-diagnostics
-          run-id: 46746334699
-          github-token: ${{ github.token }}
-          path: run
-      - name: Verify recovered captures against inspected originals
-        if: steps.recovery.outcome == 'success'
-        run: |
-          echo 'd2ff6309f0b0c111dd93ab6ad3bc7ec2776b3d182fd539bf22aae82e29e4a7b1  run/screenshots/crafting.png' | sha256sum -c
-          echo '91b67d54ca31ff6bd2b06354740787305d1a5f2606bc213d5687575cd743d2d7  run/screenshots/glider.png' | sha256sum -c
       - uses: actions/setup-java@v4
-        if: steps.recovery.outcome != 'success'
         with:
           distribution: temurin
           java-version: '8'
       - uses: gradle/actions/setup-gradle@v4
-        if: steps.recovery.outcome != 'success'
         with:
           cache-read-only: true
       - name: Install virtual display and software OpenGL
-        if: steps.recovery.outcome != 'success'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y xvfb xauth x11-xserver-utils mesa-utils libgl1-mesa-dri libglx-mesa0 libopenal1 libxi6 libxrandr2 libxcursor1 libxtst6
       - name: Run real Forge client with temporary capture fixture
-        if: steps.recovery.outcome != 'success'
         env:
           CUBEGLIDER_CAPTURE: '1'
           LIBGL_ALWAYS_SOFTWARE: '1'
@@ -114,8 +92,8 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Minecraft-1.12.2-screenshots
-          path: docs/screenshots/*.png
+          name: CubeGlider-1.12.2-screenshots
+          path: CubeGlider/docs/screenshots/*.png
           if-no-files-found: error
       - name: Publish screenshots to README
         run: |
@@ -143,11 +121,11 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: screenshot-diagnostics
+          name: CubeGlider-screenshot-diagnostics
           path: |
-            run/logs/
-            run/crash-reports/
-            run/screenshots/
-            run/capture-launch.log
-            run/capture-complete
+            CubeGlider/run/logs/
+            CubeGlider/run/crash-reports/
+            CubeGlider/run/screenshots/
+            CubeGlider/run/capture-launch.log
+            CubeGlider/run/capture-complete
           if-no-files-found: ignore
