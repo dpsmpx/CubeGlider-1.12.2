@@ -9,7 +9,11 @@
 ## Игровые скриншоты
 
 <!-- SCREENSHOT_GALLERY_START -->
-*Скриншоты будут опубликованы после успешного запуска настоящего Minecraft 1.12.2. Генерируемые изображения не используются.*
+*Настоящие кадры из Minecraft 1.12.2 в тестовом мире.*
+
+<img src="docs/screenshots/creation.png" alt="Редактор персонажа" width="100%">
+
+<img src="docs/screenshots/character.png" alt="Персонаж в игровом мире" width="100%">
 <!-- SCREENSHOT_GALLERY_END -->
 
 ## Создание персонажа
