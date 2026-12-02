@@ -1,0 +1,15 @@
+[
+  {
+    "modid": "cubemove",
+    "name": "Cube Move",
+    "description": "Движение как в Cube World: перекаты, плавный подъём на блоки, наклоны при беге.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "",
+    "authorList": [],
+    "credits": "",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]

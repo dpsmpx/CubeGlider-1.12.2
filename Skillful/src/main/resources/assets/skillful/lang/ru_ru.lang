@@ -1,0 +1,31 @@
+key.skillful.open=Открыть навыки
+key.categories.skillful=Skillful
+
+skill.skillful.mining=Горное дело
+skill.skillful.woodcutting=Дровосек
+skill.skillful.excavation=Земляные работы
+skill.skillful.farming=Земледелие
+skill.skillful.melee=Ближний бой
+skill.skillful.archery=Стрельба из лука
+skill.skillful.toughness=Стойкость
+skill.skillful.athletics=Атлетика
+
+effect.skillful.gather=Скорость добычи +%s%%, двойной дроп %s%%
+effect.skillful.farming=Двойной дроп урожая %s%%
+effect.skillful.melee=Урон в ближнем бою +%s%%
+effect.skillful.archery=Урон стрел +%s%%
+effect.skillful.toughness=Получаемый урон -%s%%
+effect.skillful.athletics=Скорость движения +%s%%, высота падения -%s бл.
+
+gui.skillful.title=Навыки
+gui.skillful.level=Уровень %s
+gui.skillful.points=Очки навыков: %s
+gui.skillful.skill_level=Ур. %s
+gui.skillful.max=МАКС
+gui.skillful.breakdown=Уровень от практики %s + вложено очков %s
+
+hud.skillful.level=Ур. %s
+hud.skillful.points=Очки навыков: %s (нажмите %s)
+
+message.skillful.skill_up=Навык «%s» теперь %s уровня!
+message.skillful.level_up=Новый уровень! Ваш уровень: %s. Очки навыков: %s

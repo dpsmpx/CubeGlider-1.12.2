@@ -1,0 +1,31 @@
+key.skillful.open=Open skills
+key.categories.skillful=Skillful
+
+skill.skillful.mining=Mining
+skill.skillful.woodcutting=Woodcutting
+skill.skillful.excavation=Excavation
+skill.skillful.farming=Farming
+skill.skillful.melee=Melee Combat
+skill.skillful.archery=Archery
+skill.skillful.toughness=Toughness
+skill.skillful.athletics=Athletics
+
+effect.skillful.gather=Breaking speed +%s%%, double drops %s%%
+effect.skillful.farming=Double crop drops %s%%
+effect.skillful.melee=Melee damage +%s%%
+effect.skillful.archery=Arrow damage +%s%%
+effect.skillful.toughness=Damage taken -%s%%
+effect.skillful.athletics=Movement speed +%s%%, fall distance -%s blocks
+
+gui.skillful.title=Skills
+gui.skillful.level=Level %s
+gui.skillful.points=Skill points: %s
+gui.skillful.skill_level=Lv %s
+gui.skillful.max=MAX
+gui.skillful.breakdown=Practice level %s + invested points %s
+
+hud.skillful.level=Lv %s
+hud.skillful.points=Skill points: %s (press %s)
+
+message.skillful.skill_up=%s is now level %s!
+message.skillful.level_up=Level up! You are now level %s. Skill points: %s

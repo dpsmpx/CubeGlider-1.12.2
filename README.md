@@ -11,6 +11,8 @@
 | Мод | Описание | Документация | Скачать |
 | --- | --- | --- | --- |
 | **CubeGlider** | Планер, управление взглядом и выносливость | [README и игровые скриншоты](CubeGlider/README.md) | [v1.0.0](https://github.com/dpsmpx/CubeGlider-1.12.2/releases/tag/v1.0.0) |
+| **CubeMove** | Перекаты, подъём на блоки и наклоны | [README и игровые скриншоты](CubeMove/README.md) | [CI](https://github.com/dpsmpx/CubeGlider-1.12.2/actions/workflows/cubemove.yml) |
+| **Skillful** | Развитие навыков, уровни и очки персонажа | [README и игровые скриншоты](Skillful/README.md) | [CI](https://github.com/dpsmpx/CubeGlider-1.12.2/actions/workflows/skillful.yml) |
 
 ## Установка
 
@@ -22,6 +24,16 @@
 
 ```text
 CubeGlider/
+  README.md
+  src/
+  docs/screenshots/
+  gradlew
+CubeMove/
+  README.md
+  src/
+  docs/screenshots/
+  gradlew
+Skillful/
   README.md
   src/
   docs/screenshots/

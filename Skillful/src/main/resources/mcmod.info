@@ -1,0 +1,12 @@
+[
+{
+  "modid": "skillful",
+  "name": "Skillful",
+  "description": "Skills that level up through use, feed your character level and experience, and give skill points on every level-up.",
+  "version": "${version}",
+  "mcversion": "${mcversion}",
+  "authorList": [],
+  "screenshots": [],
+  "dependencies": []
+}
+]
