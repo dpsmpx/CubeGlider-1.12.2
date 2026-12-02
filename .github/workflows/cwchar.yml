@@ -1,0 +1,172 @@
+name: CWChar — Forge 1.12.2 CI
+on:
+  push:
+    branches: [main, 'fix/**']
+    paths:
+      - 'CWChar/**'
+      - '.github/workflows/cwchar.yml'
+  pull_request:
+    paths:
+      - 'CWChar/**'
+      - '.github/workflows/cwchar.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cwchar-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: CWChar
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compile, test and reobfuscate
+        run: ./gradlew --no-daemon clean build reobfJar --stacktrace
+      - name: Verify normal universal JAR
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, zipfile
+          with zipfile.ZipFile(pathlib.Path('build/libs/cwchar-1.0.0.jar')) as z:
+              assert z.testzip() is None
+              names = set(z.namelist())
+              meta = json.loads(z.read('mcmod.info'))[0]
+              assert (meta['modid'], meta['mcversion'], meta['version']) == ('cwchar', '1.12.2', '1.0.0')
+              for path in ('com/cwchar/CWCharacter.class', 'com/cwchar/CommonProxy.class', 'com/cwchar/ClientProxy.class', 'com/cwchar/client/GuiCharacterCreation.class', 'com/cwchar/client/LayerCharacter.class', 'pack.mcmeta'):
+                  assert path in names, path
+              assert not any('ScreenshotCapture' in name for name in names)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CWChar-jar
+          path: CWChar/build/libs/cwchar-1.0.0.jar
+          if-no-files-found: error
+  screenshots:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: CWChar
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Install virtual display and software OpenGL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth x11-xserver-utils mesa-utils libgl1-mesa-dri libglx-mesa0 libopenal1 libxi6 libxrandr2 libxcursor1 libxtst6
+      - name: Run real Minecraft and capture screenshots
+        env:
+          MOD_CAPTURE: '1'
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+          LP_NUM_THREADS: '2'
+        run: |
+          mkdir -p src/main/java/com/cwchar/tools run
+          cp tools/screenshots/ScreenshotCapture.java src/main/java/com/cwchar/tools/
+          rm -f run/capture-complete run/screenshots/creation.png run/screenshots/character.png
+          printf 'overrideWidth:1280\noverrideHeight:720\nfullscreen:false\npauseOnLostFocus:false\n' > run/options.txt
+          ./gradlew --no-daemon classes
+          python3 tools/screenshots/fix_legacy_side.py
+          set +e
+          timeout 20m xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX +extension RANDR' bash -ec 'export LC_ALL=C; xrandr -q; glxinfo -B; exec ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx1G -I tools/screenshots/legacy-runtime.gradle runClient --stacktrace' 2>&1 | tee run/capture-launch.log
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -ne 0 ]; then
+            if [ "$status" -eq 1 ] && [ -f run/capture-complete ] &&
+               grep -q 'DaemonDisappearedException' run/capture-launch.log &&
+               grep -q 'Stopping!' run/logs/latest.log &&
+               ! grep -q 'Minecraft Crash Report' run/capture-launch.log; then
+              echo '::warning::Game completed capture; Gradle daemon exited during teardown.'
+            else
+              exit "$status"
+            fi
+          fi
+          test -f run/capture-complete
+          rm src/main/java/com/cwchar/tools/ScreenshotCapture.java
+      - name: Validate framebuffer PNG files
+        run: |
+          mkdir -p docs/screenshots
+          python3 - <<'PY'
+          import pathlib, struct, shutil, zlib
+          for name in ('creation.png', 'character.png'):
+              src = pathlib.Path('run/screenshots') / name
+              data = src.read_bytes()
+              assert data[:8] == b'\x89PNG\r\n\x1a\n'
+              w,h = struct.unpack('>II', data[16:24])
+              assert w >= 640 and h >= 360 and len(data) > 10000, (name,w,h,len(data))
+              offset = 8
+              complete = False
+              while offset + 12 <= len(data):
+                  size = struct.unpack_from('>I',data,offset)[0]
+                  end = offset + 12 + size
+                  assert end <= len(data), name
+                  chunk = data[offset+4:end-4]
+                  assert zlib.crc32(chunk) & 0xffffffff == struct.unpack_from('>I',data,end-4)[0], name
+                  offset = end
+                  if chunk[:4] == b'IEND':
+                      complete = offset == len(data)
+                      break
+              assert complete, name
+              shutil.copyfile(src,pathlib.Path('docs/screenshots')/name)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CWChar-screenshots
+          path: CWChar/docs/screenshots/*.png
+          if-no-files-found: error
+      - name: Publish real screenshots in module README
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('README.md')
+          start = '<!-- SCREENSHOT_GALLERY_START -->'
+          end = '<!-- SCREENSHOT_GALLERY_END -->'
+          before, sep, rest = p.read_text(encoding='utf-8').partition(start)
+          assert sep
+          _, sep, after = rest.partition(end)
+          assert sep
+          gallery = '\n*Настоящие кадры из Minecraft 1.12.2 в тестовом мире.*\n\n<img src="docs/screenshots/creation.png" alt="Редактор персонажа" width="100%">\n\n<img src="docs/screenshots/character.png" alt="Персонаж в игровом мире" width="100%">\n'
+          p.write_text(before + start + gallery + end + after, encoding='utf-8')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md docs/screenshots/creation.png docs/screenshots/character.png
+          if ! git diff --cached --quiet; then
+            git commit -m 'docs(cwchar): add real Minecraft screenshots'
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then exit 0; fi
+            done
+            exit 1
+          fi
+      - name: Upload diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CWChar-screenshot-diagnostics
+          path: |
+            CWChar/run/logs/
+            CWChar/run/crash-reports/
+            CWChar/run/screenshots/
+            CWChar/run/capture-launch.log
+            CWChar/run/capture-complete
+          if-no-files-found: ignore

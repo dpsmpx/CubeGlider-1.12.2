@@ -13,6 +13,11 @@
 | **CubeGlider** | Планер, управление взглядом и выносливость | [README и игровые скриншоты](CubeGlider/README.md) | [v1.0.0](https://github.com/dpsmpx/CubeGlider-1.12.2/releases/tag/v1.0.0) |
 | **CubeMove** | Перекаты, подъём на блоки и наклоны | [README и игровые скриншоты](CubeMove/README.md) | [CI](https://github.com/dpsmpx/CubeGlider-1.12.2/actions/workflows/cubemove.yml) |
 | **Skillful** | Развитие навыков, уровни и очки персонажа | [README и игровые скриншоты](Skillful/README.md) | [CI](https://github.com/dpsmpx/CubeGlider-1.12.2/actions/workflows/skillful.yml) |
+| **CWChar** | Создание персонажа, классы, внешность | [README и игровые скриншоты](CWChar/README.md) | [CI](https://github.com/dpsmpx/CubeGlider-1.12.2/actions/workflows/cwchar.yml) |
+
+## Направление проекта
+
+Моды образуют независимые компоненты RPG в духе Cube World: подвижность и перекаты, планирование, развитие навыков, классы и кубическая внешность персонажа. Цель — согласованное ощущение приключения и прогрессии, а не точное копирование оригинальной игры. Каждый мод можно использовать отдельно. Совместная проверка механик, баланса атрибутов и рендера всех четырёх модов остаётся отдельным этапом.
 
 ## Установка
 
@@ -34,6 +39,11 @@ CubeMove/
   docs/screenshots/
   gradlew
 Skillful/
+  README.md
+  src/
+  docs/screenshots/
+  gradlew
+CWChar/
   README.md
   src/
   docs/screenshots/

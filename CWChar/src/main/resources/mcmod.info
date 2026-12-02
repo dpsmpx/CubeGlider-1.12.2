@@ -1,0 +1,11 @@
+[
+  {
+    "modid": "cwchar",
+    "name": "Cube Character Creation",
+    "description": "Cube World-inspired character editor, classes and synchronized appearance.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "authorList": [],
+    "dependencies": []
+  }
+]
