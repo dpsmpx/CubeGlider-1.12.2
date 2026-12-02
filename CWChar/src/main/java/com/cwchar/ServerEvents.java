@@ -36,6 +36,7 @@ public class ServerEvents {
 
     /** Called when a client confirms the editor. Validates, stores, applies, broadcasts. */
     public static void apply(EntityPlayerMP p, CharacterData data) {
+        if (!p.isEntityAlive() || p.isSpectator()) return;
         data.clamp();
         boolean first = !get(p).created;
         data.created = true;
@@ -51,7 +52,9 @@ public class ServerEvents {
     private static void setMod(EntityPlayer p, IAttribute attr, UUID id, double amount, int op, boolean on) {
         IAttributeInstance inst = p.getEntityAttribute(attr);
         if (inst == null) return;
-        inst.removeModifier(id);
+        AttributeModifier existing = inst.getModifier(id);
+        if (on && existing != null && existing.getAmount() == amount && existing.getOperation() == op) return;
+        if (existing != null) inst.removeModifier(id);
         if (on) inst.applyModifier(new AttributeModifier(id, "cwchar.class", amount, op).setSaved(false));
     }
 
@@ -104,6 +107,11 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onRespawn(PlayerRespawnEvent e) {
-        applyBonuses(e.player, get(e.player));
+        if (!(e.player instanceof EntityPlayerMP)) return;
+        EntityPlayerMP p = (EntityPlayerMP) e.player;
+        CharacterData d = get(p);
+        applyBonuses(p, d);
+        Network.CHANNEL.sendToAll(new Network.PacketSync(p.getUniqueID(), d));
+        if (!d.created) Network.CHANNEL.sendTo(new Network.PacketOpen(), p);
     }
 }

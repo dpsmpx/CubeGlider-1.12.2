@@ -5,6 +5,7 @@ import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.DamageSource;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -25,7 +26,10 @@ public class CommonEvents {
         // Лёгкое вхождение на блоки (должно быть и на сервере, иначе будут откаты позиции).
         p.stepHeight = CubeConfig.stepHeight;
 
-        // Скорость бега.
+        if (p.world.isRemote) return; // vanilla attribute sync is authoritative
+        if (p instanceof EntityPlayerMP) RollManager.tick((EntityPlayerMP) p);
+
+        // Shared additive base-speed modifiers (class + movement + athletics).
         IAttributeInstance attr = p.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
         if (attr != null) {
             AttributeModifier cur = attr.getModifier(SPEED_UUID);
@@ -34,11 +38,11 @@ public class CommonEvents {
                 if (cur != null) {
                     attr.removeModifier(cur);
                 }
-            } else if (cur == null || cur.getAmount() != want) {
+            } else if (cur == null || cur.getAmount() != want || cur.getOperation() != 1) {
                 if (cur != null) {
                     attr.removeModifier(cur);
                 }
-                attr.applyModifier(new AttributeModifier(SPEED_UUID, "Cube Move speed", want, 2).setSaved(false));
+                attr.applyModifier(new AttributeModifier(SPEED_UUID, "Cube Move speed", want, 1).setSaved(false));
             }
         }
     }
@@ -66,6 +70,15 @@ public class CommonEvents {
 
     @SubscribeEvent
     public void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
-        RollManager.clear(e.player.getUniqueID());
+        RollManager.clear(e.player);
     }
+
+    @SubscribeEvent
+    public void onLogin(PlayerEvent.PlayerLoggedInEvent e) { RollManager.clear(e.player); }
+
+    @SubscribeEvent
+    public void onRespawn(PlayerEvent.PlayerRespawnEvent e) { RollManager.clear(e.player); }
+
+    @SubscribeEvent
+    public void onDimensionChange(PlayerEvent.PlayerChangedDimensionEvent e) { RollManager.clear(e.player); }
 }

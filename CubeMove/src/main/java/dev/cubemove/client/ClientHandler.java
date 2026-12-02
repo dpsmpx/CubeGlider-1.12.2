@@ -1,6 +1,8 @@
 package dev.cubemove.client;
 
 import dev.cubemove.CubeConfig;
+import dev.cubemove.MotionState;
+import dev.cubemove.RollManager;
 import dev.cubemove.net.NetworkHandler;
 import dev.cubemove.net.PacketRollStart;
 import java.util.HashMap;
@@ -52,6 +54,8 @@ public class ClientHandler {
 
     // перекат
     private long nextRollTime;
+    private net.minecraft.world.World rollWorld;
+    private EntityPlayer rollPlayer;
 
     // плавная камера на ступеньках
     private EntityPlayer lastPlayer;
@@ -70,10 +74,19 @@ public class ClientHandler {
 
     public static void onRemoteRoll(int entityId, float yaw) {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.player == null || entityId == mc.player.getEntityId()) {
+        if (mc.player == null || mc.world == null) return;
+        if (!Float.isFinite(yaw)) {
+            ROLLS.remove(entityId);
+            Entity entity = mc.world.getEntityByID(entityId);
+            if (entity != null) MotionState.set(entity, MotionState.ROLL, false);
+            return;
+        }
+        if (entityId == mc.player.getEntityId()) {
             return; // свой перекат мы уже запустили локально
         }
         ROLLS.put(entityId, new RollState(yaw));
+        Entity entity = mc.world.getEntityByID(entityId);
+        if (entity != null) MotionState.set(entity, MotionState.ROLL, true);
     }
 
     private void tryRoll(EntityPlayerSP p) {
@@ -84,8 +97,7 @@ public class ClientHandler {
         if (now < nextRollTime) {
             return;
         }
-        if (!p.onGround || p.isRiding() || p.capabilities.isFlying || p.isInWater() || p.isInLava()
-                || p.isElytraFlying() || p.isPlayerSleeping() || p.isOnLadder() || p.isSpectator()) {
+        if (!p.onGround || !RollManager.canContinue(p)) {
             return;
         }
 
@@ -101,6 +113,7 @@ public class ClientHandler {
         }
 
         ROLLS.put(p.getEntityId(), new RollState(dir));
+        MotionState.set(p, MotionState.ROLL, true);
         nextRollTime = now + CubeConfig.rollCooldown;
         NetworkHandler.CHANNEL.sendToServer(new PacketRollStart(dir));
     }
@@ -125,13 +138,13 @@ public class ClientHandler {
         EntityPlayer p = e.player;
 
         // Лучшая управляемость в воздухе.
-        p.jumpMovementFactor = CubeConfig.airControl;
+        p.jumpMovementFactor = MotionState.active(p, MotionState.GLIDE) ? 0.02F : CubeConfig.airControl;
 
         RollState r = ROLLS.get(p.getEntityId());
         if (r != null) {
-            if (p.isDead || p.getHealth() <= 0.0F || p.isInWater() || p.isInLava() || p.isRiding()
-                    || p.capabilities.isFlying || p.isElytraFlying()) {
+            if (!RollManager.canContinue(p)) {
                 ROLLS.remove(p.getEntityId());
+                MotionState.set(p, MotionState.ROLL, false);
                 return;
             }
             float prog = r.tick / (float) Math.max(1, CubeConfig.rollDuration);
@@ -149,6 +162,15 @@ public class ClientHandler {
             return;
         }
         EntityPlayerSP p = mc.player;
+        if (mc.world != rollWorld || p != rollPlayer) {
+            ROLLS.clear();
+            LEAN.clear();
+            nextRollTime = 0;
+            smoothStrafe = 0;
+            stepLag = 0;
+            rollWorld = mc.world;
+            rollPlayer = p;
+        }
         if (p == null || mc.world == null) {
             ROLLS.clear();
             LEAN.clear();
@@ -163,11 +185,13 @@ public class ClientHandler {
         // продвигаем перекаты
         Iterator<Map.Entry<Integer, RollState>> it = ROLLS.entrySet().iterator();
         while (it.hasNext()) {
-            RollState r = it.next().getValue();
+            Map.Entry<Integer, RollState> entry = it.next();
+            RollState r = entry.getValue();
+            Entity entity = mc.world.getEntityByID(entry.getKey());
             r.tick++;
-            if (r.tick >= CubeConfig.rollDuration) {
-                it.remove();
-            }
+            boolean active = entity != null && r.tick < CubeConfig.rollDuration && !MotionState.active(entity, MotionState.GLIDE);
+            if (entity != null) MotionState.set(entity, MotionState.ROLL, active);
+            if (!active) it.remove();
         }
 
         // клавиша переката
@@ -178,6 +202,8 @@ public class ClientHandler {
         if (pressed && mc.currentScreen == null) {
             tryRoll(p);
         }
+
+        LEAN.keySet().removeIf(id -> mc.world.getEntityByID(id) == null);
 
         // детектор "шага" вверх по блоку для сглаживания камеры
         if (p != lastPlayer) {
@@ -209,6 +235,11 @@ public class ClientHandler {
         long now = System.nanoTime();
         float dt = lastCamNanos == 0L ? 0.0F : Math.min(0.1F, (now - lastCamNanos) / 1.0e9F);
         lastCamNanos = now;
+        if (MotionState.active(p, MotionState.GLIDE) || p.isElytraFlying() || mc.currentScreen != null) {
+            stepLag = 0F;
+            smoothStrafe = 0F;
+            return;
+        }
         float pt = mc.getRenderPartialTicks();
         boolean firstPerson = mc.gameSettings.thirdPersonView == 0;
 
@@ -286,7 +317,7 @@ public class ClientHandler {
         float z = (float) e.getZ();
 
         RollState roll = ROLLS.get(p.getEntityId());
-        if (roll != null) {
+        if (roll != null && !MotionState.active(p, MotionState.GLIDE) && mc.currentScreen == null) {
             // Кувырок вперёд вокруг центра тела, тело повёрнуто лицом по ходу переката.
             float prog = Math.max(0.0F, Math.min(1.0F, (roll.tick + pt) / (float) Math.max(1, CubeConfig.rollDuration)));
 
@@ -314,7 +345,7 @@ public class ClientHandler {
             return;
         }
 
-        if (!CubeConfig.leanEnabled || p.isElytraFlying() || p.isPlayerSleeping() || p.isRiding()) {
+        if (!CubeConfig.leanEnabled || !p.onGround || MotionState.active(p, MotionState.GLIDE) || p.isElytraFlying() || p.isPlayerSleeping() || p.isRiding() || mc.currentScreen != null) {
             return;
         }
 

@@ -2,6 +2,7 @@ package com.cubeglider.server;
 
 import com.cubeglider.GliderConfig;
 import com.cubeglider.GliderRules;
+import com.cubeglider.MotionState;
 import com.cubeglider.network.MessageGlideState;
 import com.cubeglider.network.MessageStamina;
 import com.cubeglider.network.NetworkHandler;
@@ -56,6 +57,7 @@ public class GliderServer {
                     && (GliderRules.isInfinite(player) || d.stamina >= GliderConfig.minStaminaToStart);
             if (ok) {
                 d.gliding = true;
+                MotionState.set(player, MotionState.GLIDE, true);
                 d.groundTicks = 0;
                 d.lastGlideTime = player.world.getTotalWorldTime();
                 player.fallDistance = 0F;
@@ -71,6 +73,7 @@ public class GliderServer {
     }
 
     private static void sendState(EntityPlayerMP player, boolean gliding, boolean includeSelf) {
+        MotionState.set(player, MotionState.GLIDE, gliding);
         MessageGlideState msg = new MessageGlideState(player.getEntityId(), gliding);
         NetworkHandler.INSTANCE.sendToAllTracking(msg, player);
         if (includeSelf) {
@@ -102,11 +105,13 @@ public class GliderServer {
             }
         }
 
+        MotionState.set(player, MotionState.GLIDE, d.gliding);
         d.stamina = GliderRules.nextStamina(d.stamina, d.gliding, player.onGround, infinite);
 
         if (--d.syncCooldown <= 0) {
             d.syncCooldown = 4;
-            if (Math.abs(d.stamina - d.lastSent) >= 0.5F) {
+            if (Math.abs(d.stamina - d.lastSent) >= 0.5F ||
+                    (d.stamina != d.lastSent && (d.stamina == 0F || d.stamina == GliderConfig.maxStamina))) {
                 d.lastSent = d.stamina;
                 NetworkHandler.INSTANCE.sendTo(new MessageStamina(d.stamina), player);
             }
@@ -134,6 +139,7 @@ public class GliderServer {
     @SubscribeEvent
     public void onLogout(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedOutEvent event) {
         DATA.remove(event.player.getUniqueID());
+        MotionState.set(event.player, MotionState.GLIDE, false);
     }
 
     @SubscribeEvent

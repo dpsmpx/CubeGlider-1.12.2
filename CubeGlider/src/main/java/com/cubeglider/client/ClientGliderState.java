@@ -1,6 +1,7 @@
 package com.cubeglider.client;
 
 import com.cubeglider.GliderConfig;
+import com.cubeglider.MotionState;
 import com.cubeglider.network.MessageGlideRequest;
 import com.cubeglider.network.NetworkHandler;
 import java.util.HashMap;
@@ -37,6 +38,9 @@ public final class ClientGliderState {
     }
 
     public static void setGliding(int entityId, boolean gliding) {
+        Minecraft mc = Minecraft.getMinecraft();
+        Entity entity = mc.world == null ? null : mc.world.getEntityByID(entityId);
+        if (entity != null) MotionState.set(entity, MotionState.GLIDE, gliding);
         Anim a = ANIMS.get(entityId);
         if (a == null) {
             if (!gliding) {
@@ -88,6 +92,12 @@ public final class ClientGliderState {
 
     public static void ensureSession(Minecraft mc) {
         if (mc.world != lastWorld || mc.player != lastPlayer) {
+            if (lastWorld != null) {
+                for (Integer id : ANIMS.keySet()) {
+                    Entity old = lastWorld.getEntityByID(id);
+                    if (old != null) MotionState.set(old, MotionState.GLIDE, false);
+                }
+            }
             ANIMS.clear();
             localGliding = false;
             jumpReleased = false;
@@ -110,7 +120,9 @@ public final class ClientGliderState {
             } else {
                 a.open = Math.max(0F, a.open - 0.2F);
             }
-            boolean gone = mc.world.getEntityByID(entry.getKey()) == null;
+            Entity entity = mc.world.getEntityByID(entry.getKey());
+            boolean gone = entity == null;
+            if (!gone) MotionState.set(entity, MotionState.GLIDE, a.gliding);
             if (gone || (!a.gliding && a.open <= 0F && a.prevOpen <= 0F)) {
                 it.remove();
             }

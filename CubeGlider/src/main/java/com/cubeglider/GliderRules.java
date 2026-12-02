@@ -24,7 +24,7 @@ public final class GliderRules {
 
     /** Everything except "is the player in the air". */
     public static boolean canGlide(EntityPlayer player) {
-        if (player.isSpectator() || !player.isEntityAlive()) {
+        if (player.isSpectator() || !player.isEntityAlive() || MotionState.active(player, MotionState.ROLL)) {
             return false;
         }
         if (player.isRiding() || player.isInWater() || player.isInLava() || player.isOnLadder()) {

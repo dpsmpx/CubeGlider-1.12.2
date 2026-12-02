@@ -64,7 +64,7 @@ public final class SkillManager {
     public static void invest(EntityPlayerMP player, int skillIndex) {
         Skill skill = Skill.byIndex(skillIndex);
         PlayerSkills s = PlayerSkills.of(player);
-        if (skill == null || s == null || s.points <= 0 || s.isSkillMaxed(skillIndex)) {
+        if (!canEarn(player) || skill == null || s == null || s.points <= 0 || s.isSkillMaxed(skillIndex)) {
             return;
         }
         s.points--;

@@ -28,7 +28,8 @@ public class PlayerSkills {
     public double lastX;
     public double lastZ;
     public float athleticsDistance;
-    public float vanillaCarry;
+    public int lastDimension;
+    public float vanillaCarry; // fractional vanilla XP, persisted
 
     @Nullable
     public static PlayerSkills of(EntityPlayer player) {
@@ -94,6 +95,7 @@ public class PlayerSkills {
         tag.setInteger("level", level);
         tag.setInteger("xp", xp);
         tag.setInteger("points", points);
+        tag.setFloat("vanillaCarry", vanillaCarry);
         tag.setIntArray("skillLevel", skillLevel.clone());
         tag.setIntArray("skillXp", skillXp.clone());
         tag.setIntArray("invested", invested.clone());
@@ -104,6 +106,8 @@ public class PlayerSkills {
         level = Math.max(1, tag.getInteger("level"));
         xp = Math.max(0, tag.getInteger("xp"));
         points = Math.max(0, tag.getInteger("points"));
+        float carry = tag.getFloat("vanillaCarry");
+        vanillaCarry = Float.isFinite(carry) ? Math.max(0F, Math.min(0.999999F, carry)) : 0F;
         readArray(tag.getIntArray("skillLevel"), skillLevel);
         readArray(tag.getIntArray("skillXp"), skillXp);
         readArray(tag.getIntArray("invested"), invested);
@@ -115,6 +119,7 @@ public class PlayerSkills {
         level = other.level;
         xp = other.xp;
         points = other.points;
+        vanillaCarry = other.vanillaCarry;
         System.arraycopy(other.skillLevel, 0, skillLevel, 0, Skill.COUNT);
         System.arraycopy(other.skillXp, 0, skillXp, 0, Skill.COUNT);
         System.arraycopy(other.invested, 0, invested, 0, Skill.COUNT);

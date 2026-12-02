@@ -12,6 +12,8 @@ import net.minecraft.block.BlockCrops;
 import net.minecraft.block.BlockMelon;
 import net.minecraft.block.BlockNetherWart;
 import net.minecraft.block.BlockPumpkin;
+import net.minecraft.block.material.Material;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -78,6 +80,11 @@ public class SkillEvents {
         if ("shovel".equals(tool)) {
             return Skill.EXCAVATION;
         }
+        Material material = state.getMaterial();
+        // Several vanilla blocks do not declare a Forge harvest tool.
+        if (material == Material.WOOD) return Skill.WOODCUTTING;
+        if (material == Material.GROUND || material == Material.GRASS || material == Material.SAND || material == Material.CLAY) return Skill.EXCAVATION;
+        if (material == Material.ROCK || material == Material.IRON) return Skill.MINING;
         return null;
     }
 
@@ -92,19 +99,22 @@ public class SkillEvents {
         return block instanceof BlockMelon || block instanceof BlockPumpkin;
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onPlace(BlockEvent.PlaceEvent event) {
         World world = event.getWorld();
         if (!world.isRemote) {
+            IBlockState state = world.getBlockState(event.getPos());
+            // Planting immature crops is legitimate farming, not place/break farming.
+            if ((state.getBlock() instanceof BlockCrops || state.getBlock() instanceof BlockNetherWart) && !isFarmingBlock(state)) return;
             PlacedBlocks.add(world.provider.getDimension(), event.getPos());
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onBreak(BlockEvent.BreakEvent event) {
         World world = event.getWorld();
         EntityPlayer player = event.getPlayer();
-        if (world.isRemote || player == null || !SkillManager.canEarn(player)) {
+        if (world.isRemote || player == null) {
             return;
         }
         BlockPos pos = event.getPos();
@@ -116,6 +126,8 @@ public class SkillEvents {
             skipBonusKey = PlacedBlocks.key(dimension, pos);
             return;
         }
+
+        if (!SkillManager.canEarn(player)) return;
 
         if (isFarmingBlock(state)) {
             int xp = state.getBlock() instanceof BlockNetherWart || state.getBlock() instanceof BlockMelon
@@ -254,11 +266,12 @@ public class SkillEvents {
         }
 
         // Athletics XP: 1 XP per 16 blocks sprinted on the ground.
-        if (s.hasLastPos && SkillManager.canEarn(player)) {
+        if (s.hasLastPos && s.lastDimension == player.dimension && SkillManager.canEarn(player)) {
             double dx = player.posX - s.lastX;
             double dz = player.posZ - s.lastZ;
             double dist = Math.sqrt(dx * dx + dz * dz);
-            if (dist < 3.0D && player.isSprinting() && player.onGround && !player.isRiding()) {
+            if (dist < 3.0D && player.isSprinting() && player.onGround && !player.isRiding()
+                    && !MotionState.active(player, MotionState.ROLL) && !MotionState.active(player, MotionState.GLIDE)) {
                 s.athleticsDistance += (float) dist;
                 if (s.athleticsDistance >= 16F) {
                     s.athleticsDistance -= 16F;
@@ -266,6 +279,7 @@ public class SkillEvents {
                 }
             }
         }
+        s.lastDimension = player.dimension;
         s.lastX = player.posX;
         s.lastZ = player.posZ;
         s.hasLastPos = true;
@@ -293,13 +307,13 @@ public class SkillEvents {
         double bonus = SkillMath.athleticsSpeed(s.effective(Skill.ATHLETICS));
         AttributeModifier old = attribute.getModifier(ATHLETICS_SPEED_ID);
         if (old != null) {
-            if (Math.abs(old.getAmount() - bonus) < 1.0E-9D) {
+            if (Math.abs(old.getAmount() - bonus) < 1.0E-9D && old.getOperation() == 1) {
                 return;
             }
             attribute.removeModifier(ATHLETICS_SPEED_ID);
         }
         if (bonus > 0D) {
-            attribute.applyModifier(new AttributeModifier(ATHLETICS_SPEED_ID, "Skillful athletics", bonus, 2).setSaved(false));
+            attribute.applyModifier(new AttributeModifier(ATHLETICS_SPEED_ID, "Skillful athletics", bonus, 1).setSaved(false));
         }
     }
 }

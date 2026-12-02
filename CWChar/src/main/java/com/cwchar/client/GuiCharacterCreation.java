@@ -17,6 +17,9 @@ public class GuiCharacterCreation extends GuiScreen {
     private final CharacterData original;
     private final boolean hadCreated;
     private boolean confirmed;
+    private int rowHeight() { return Math.min(24, Math.max(15, (height - 58) / 6)); }
+    private int top() { return Math.max(20, (height - (6 * rowHeight() + 42)) / 2); }
+    private int left() { return width / 2 - 80; }
 
     public GuiCharacterCreation() {
         id = net.minecraft.client.Minecraft.getMinecraft().player.getUniqueID();
@@ -31,13 +34,13 @@ public class GuiCharacterCreation extends GuiScreen {
     @Override
     public void initGui() {
         buttonList.clear();
-        int bx = width / 2 - 80, y0 = height / 2 - 75;
+        int bx = left(), y0 = top();
         for (int i = 0; i < LABELS.length; i++) {
-            buttonList.add(new GuiButton(i * 2, bx, y0 + i * 24, 20, 20, "<"));
-            buttonList.add(new GuiButton(i * 2 + 1, bx + 120, y0 + i * 24, 20, 20, ">"));
+            buttonList.add(new GuiButton(i * 2, bx, y0 + i * rowHeight(), 20, rowHeight() - 2, "<"));
+            buttonList.add(new GuiButton(i * 2 + 1, bx + 120, y0 + i * rowHeight(), 20, rowHeight() - 2, ">"));
         }
-        buttonList.add(new GuiButton(101, bx - 10, y0 + 6 * 24 + 22, 80, 20, "Случайно"));
-        buttonList.add(new GuiButton(100, bx + 75, y0 + 6 * 24 + 22, 80, 20, "Создать"));
+        buttonList.add(new GuiButton(101, bx - 10, y0 + 6 * rowHeight() + 16, 80, 20, "Случайно"));
+        buttonList.add(new GuiButton(100, bx + 75, y0 + 6 * rowHeight() + 16, 80, 20, "Создать"));
     }
 
     @Override
@@ -88,10 +91,10 @@ public class GuiCharacterCreation extends GuiScreen {
     @Override
     public void drawScreen(int mx, int my, float pt) {
         drawDefaultBackground();
-        drawCenteredString(fontRenderer, "Создание персонажа", width / 2, height / 2 - 100, 0xFFFFFF);
-        int bx = width / 2 - 80, y0 = height / 2 - 75;
+        drawCenteredString(fontRenderer, "Создание персонажа", width / 2, top() - 15, 0xFFFFFF);
+        int bx = left(), y0 = top();
         for (int i = 0; i < LABELS.length; i++) {
-            int y = y0 + i * 24;
+            int y = y0 + i * rowHeight();
             fontRenderer.drawStringWithShadow(LABELS[i], bx - 85, y + 6, 0xCCCCCC);
             int cx = bx + 70;
             switch (i) {
@@ -103,9 +106,9 @@ public class GuiCharacterCreation extends GuiScreen {
                 default: drawCenteredString(fontRenderer, "Тип " + (draft.face + 1), cx, y + 6, 0xFFFFFF); break;
             }
         }
-        drawCenteredString(fontRenderer, CharacterData.CLASS_INFO[draft.cls], width / 2 - 10, y0 + 6 * 24 + 4, 0xFFD060);
+        drawCenteredString(fontRenderer, CharacterData.CLASS_INFO[draft.cls], width / 2 - 10, y0 + 6 * rowHeight() + 2, 0xFFD060);
         super.drawScreen(mx, my, pt);
         int px = width / 2 + 120, py = height / 2 + 60;
-        GuiInventory.drawEntityOnScreen(px, py, 55, px - mx, py - 100 - my, mc.player);
+        GuiInventory.drawEntityOnScreen(px, py, Math.min(55, Math.max(25, height / 5)), px - mx, py - 100 - my, mc.player);
     }
 }

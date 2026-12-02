@@ -46,6 +46,13 @@ public class ClientEvents {
         boolean jump = mc.currentScreen == null && mc.gameSettings.keyBindJump.isKeyDown();
         boolean infinite = GliderRules.isInfinite(p);
         boolean inAir = !p.onGround && GliderRules.canGlide(p);
+        // A GUI must never count as a deliberate release of the jump key.
+        if (mc.currentScreen != null) {
+            ClientGliderState.stopLocal(p, true);
+            ClientGliderState.jumpReleased = false;
+            ClientGliderState.stamina = GliderRules.nextStamina(ClientGliderState.stamina, false, p.onGround, infinite);
+            return;
+        }
 
         if (!inAir) {
             ClientGliderState.stopLocal(p, true);
