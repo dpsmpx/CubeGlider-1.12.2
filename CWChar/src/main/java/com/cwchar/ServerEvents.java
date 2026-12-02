@@ -1,7 +1,7 @@
 package com.cwchar;
 
 import java.util.UUID;
-import net.minecraft.enchantment.Enchantments;
+import net.minecraft.init.Enchantments;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.ai.attributes.IAttribute;

@@ -1,0 +1,105 @@
+name: Publish individual mod releases
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-mods.yml'
+  workflow_run:
+    workflows: ['CWChar — Forge 1.12.2 CI', 'CubeMove — Forge 1.12.2 CI', 'Skillful — Forge 1.12.2 CI']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: publish-independent-mods
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mod: ${{ fromJSON(github.event_name == 'push' && '["CubeMove","Skillful"]' || github.event.workflow_run.name == 'CWChar — Forge 1.12.2 CI' && '["CWChar"]' || github.event.workflow_run.name == 'CubeMove — Forge 1.12.2 CI' && '["CubeMove"]' || '["Skillful"]') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+      - name: Identify release version and existing release
+        id: meta
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MOD: ${{ matrix.mod }}
+        run: |
+          set -euo pipefail
+          case "$MOD" in
+            CubeMove) id=cubemove; jar_base=cubemove ;;
+            Skillful) id=skillful; jar_base=Skillful-1.12.2 ;;
+            CWChar) id=cwchar; jar_base=cwchar ;;
+            *) exit 1 ;;
+          esac
+          version=$(python3 - "$MOD" <<'PY'
+          import pathlib,re,sys
+          s=pathlib.Path(sys.argv[1], 'build.gradle').read_text()
+          m=re.search(r"(?m)^version\s*=\s*['\"]([^'\"]+)['\"]",s)
+          assert m, "Missing version"
+          assert re.fullmatch(r'\d+\.\d+\.\d+',m[1]), "Expected stable semantic version"
+          print(m[1])
+          PY
+          )
+          tag="$id-v$version"
+          jar="$jar_base-$version.jar"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "jar=$jar" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" --json assets --jq '.assets[].name' > "$RUNNER_TEMP/existing-assets"; then
+            grep -Fx "$jar" "$RUNNER_TEMP/existing-assets"
+            grep -Fx "$jar.sha256" "$RUNNER_TEMP/existing-assets"
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release $tag already complete; no changes."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-java@v4
+        if: steps.meta.outputs.exists == 'false'
+        with:
+          distribution: temurin
+          java-version: '8'
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.meta.outputs.exists == 'false'
+      - name: Build and test universal JAR
+        if: steps.meta.outputs.exists == 'false'
+        working-directory: ${{ matrix.mod }}
+        run: ./gradlew --no-daemon clean build reobfJar --stacktrace
+      - name: Verify and publish immutable release
+        if: steps.meta.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MOD: ${{ matrix.mod }}
+          ID: ${{ steps.meta.outputs.id }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          JAR: ${{ steps.meta.outputs.jar }}
+        run: |
+          set -euo pipefail
+          cd "$MOD"
+          python3 - "$JAR" "$ID" "$VERSION" <<'PY'
+          import json,pathlib,sys,zipfile
+          jar, modid, version=sys.argv[1:]
+          p=pathlib.Path('build/libs',jar)
+          with zipfile.ZipFile(p) as z:
+              assert z.testzip() is None
+              meta=json.loads(z.read('mcmod.info'))[0]
+              assert (meta['modid'],meta['mcversion'],meta['version']) == (modid,'1.12.2',version)
+              assert not any('ScreenshotCapture' in n for n in z.namelist())
+              assert any(n.endswith('.class') for n in z.namelist())
+          PY
+          (cd build/libs && sha256sum "$JAR" > "$JAR.sha256")
+          gh release create "$TAG" "build/libs/$JAR" "build/libs/$JAR.sha256" \
+            --target "$(git rev-parse HEAD)" --title "$MOD $VERSION — Minecraft 1.12.2" \
+            --notes-file "docs/releases/v$VERSION.md" --latest=false
+          gh release view "$TAG" --json url,tagName,assets

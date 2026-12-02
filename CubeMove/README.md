@@ -58,7 +58,7 @@
 
 Требования: Minecraft Java Edition 1.12.2, Forge 14.23.5.2860, Java 8. Один JAR для клиента и сервера: установите его в папку `mods` обеих сторон. Для одиночной игры достаточно клиента.
 
-[Сборки GitHub Actions](https://github.com/dpsmpx/CubeGlider-1.12.2/actions/workflows/cubemove.yml): артефакт `CubeMove-jar`. Публикация в Releases — после проверки.
+[Сборки GitHub Actions](https://github.com/dpsmpx/CubeGlider-1.12.2/actions/workflows/cubemove.yml): артефакт `CubeMove-jar`. Проверенные версии публикуются в [Releases](https://github.com/dpsmpx/CubeGlider-1.12.2/releases) с тегами `cubemove-v<версия>`.
 
 ```bash
 cd CubeMove

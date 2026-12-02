@@ -42,7 +42,7 @@
 
 Minecraft Java Edition 1.12.2, Forge 14.23.5.2860, Java 8. Один универсальный JAR для клиента и сервера: установите один и тот же файл в `mods` обеих сторон. Для одиночной игры достаточно клиента.
 
-[CI и артефакты](https://github.com/dpsmpx/CubeGlider-1.12.2/actions/workflows/cwchar.yml) — `CWChar-jar`.
+[CI и артефакты](https://github.com/dpsmpx/CubeGlider-1.12.2/actions/workflows/cwchar.yml) — `CWChar-jar`. Проверенные версии публикуются в [Releases](https://github.com/dpsmpx/CubeGlider-1.12.2/releases) с тегами `cwchar-v<версия>`.
 
 ```bash
 cd CWChar
