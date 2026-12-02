@@ -1,0 +1,83 @@
+name: Collection integration — all four mods
+on:
+  push:
+    branches: [main, 'fix/**']
+    paths:
+      - 'CubeGlider/src/**'
+      - 'CubeMove/src/**'
+      - 'Skillful/src/**'
+      - 'CWChar/src/**'
+      - 'tools/collection/**'
+      - '.github/workflows/collection.yml'
+  pull_request:
+    paths:
+      - 'CubeGlider/src/**'
+      - 'CubeMove/src/**'
+      - 'Skillful/src/**'
+      - 'CWChar/src/**'
+      - 'tools/collection/**'
+      - '.github/workflows/collection.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Assemble disposable four-mod workspace
+        run: python3 tools/collection/prepare.py
+      - name: Install virtual display
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth x11-xserver-utils mesa-utils libgl1-mesa-dri libglx-mesa0 libopenal1 libxi6 libxrandr2 libxcursor1 libxtst6
+      - name: Compile and run integration scenario
+        env:
+          COLLECTION_SMOKE: '1'
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+          LP_NUM_THREADS: '2'
+        working-directory: .collection-ci
+        run: |
+          mkdir -p run
+          printf 'overrideWidth:1280\noverrideHeight:720\nfullscreen:false\npauseOnLostFocus:false\n' > run/options.txt
+          ./gradlew --no-daemon classes
+          python3 ../CubeGlider/tools/screenshots/fix_legacy_side.py
+          set +e
+          timeout 20m xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX +extension RANDR' bash -ec 'export LC_ALL=C; xrandr -q; glxinfo -B; exec ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx1G -I ../CubeGlider/tools/screenshots/legacy-runtime.gradle runClient --stacktrace' 2>&1 | tee run/collection-launch.log
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -ne 0 ]; then
+            if [ "$status" -eq 1 ] && [ -f run/capture-complete ] &&
+               grep -q 'DaemonDisappearedException' run/collection-launch.log &&
+               grep -q 'Stopping!' run/logs/latest.log &&
+               ! grep -q 'Minecraft Crash Report' run/collection-launch.log; then
+              echo '::warning::Game finished integration; Gradle daemon exited during teardown.'
+            else
+              exit "$status"
+            fi
+          fi
+          test -f run/capture-complete
+          test -s run/collection-report.txt
+          test -s run/screenshots/collection-glide.png
+          cat run/collection-report.txt
+          cat run/collection-report.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: collection-integration
+          path: |
+            .collection-ci/run/collection-report.txt
+            .collection-ci/run/screenshots/
+            .collection-ci/run/logs/
+            .collection-ci/run/crash-reports/
+            .collection-ci/run/collection-launch.log
+          if-no-files-found: warn
